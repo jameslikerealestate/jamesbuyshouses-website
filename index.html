@@ -100,7 +100,7 @@ a{color:inherit}.wrap{max-width:1180px;margin:0 auto}
     @media(max-width:420px){.two{grid-template-columns:minmax(0,1fr)}}
     </style>
     <div class="formcard" id="offer">
-      <form id="leadForm" novalidate>
+      <form id="leadForm" action="https://formsubmit.co/james@revrealestate.com" method="POST" novalidate>
         <h2>Get my cash offer</h2>
         <p class="sub">Takes about 60 seconds. I'll reach out within one business day.</p>
         <div class="field"><label for="f-address">Property address</label><input id="f-address" name="address" autocomplete="street-address" required placeholder="123 Main St, Burleson"></div>
@@ -113,7 +113,7 @@ a{color:inherit}.wrap{max-width:1180px;margin:0 auto}
           <select id="f-when" name="timeline"><option>As soon as possible</option><option>Within 30 days</option><option>1–3 months</option><option>Just exploring options</option></select>
         </div>
         <p class="err" id="formErr">Please add the property address, your name and a phone number.</p>
-        <input type="hidden" name="_subject" value="New seller lead - James Buys Houses"><input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_subject" value="New seller lead - James Buys Houses"><input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="false"><input type="hidden" name="_next" value="https://www.revolutionhomebuyers.com/thanks.html">
         <button class="btn" type="submit">Get my cash offer</button>
         <p class="consent">By submitting, you agree that James Buys Houses may call or text you about your property. Message and data rates may apply. No obligation, and we never sell your information.</p>
       </form>
@@ -325,34 +325,15 @@ footer .note{flex-basis:100%;font-size:13px;color:#7f9ca4;border-top:1px solid #
 </script>
 <script>
 {
-  /* To receive leads by email, paste a form endpoint here, e.g. from Formspree (https://formspree.io): "https://formspree.io/f/xxxxxxx" */
-  const FORM_ENDPOINT = "https://formsubmit.co/ajax/james@revrealestate.com";
   const form = document.getElementById('leadForm');
   const err = document.getElementById('formErr');
-  const done = document.getElementById('formDone');
   document.getElementById('yr').textContent = new Date().getFullYear();
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
+  form.addEventListener('submit', (e) => {
     const ok = form.address.value.trim() && form.name.value.trim() && form.phone.value.replace(/\D/g,'').length >= 10;
     err.style.display = ok ? 'none' : 'block';
-    if (!ok) return;
+    if (!ok) { e.preventDefault(); return; }
     const btn = form.querySelector('button');
-    btn.disabled = true; btn.textContent = 'Sending…';
-    if (FORM_ENDPOINT) {
-      try {
-        const res = await fetch(FORM_ENDPOINT, {method:'POST', body:new FormData(form), headers:{Accept:'application/json'}});
-        const data = await res.json().catch(() => ({}));
-        console.log('[lead form]', res.status, data);
-        if (!res.ok || String(data.success) === 'false') throw new Error(data.message || 'send failed');
-      } catch (x) {
-        btn.disabled = false; btn.textContent = 'Get my cash offer';
-        err.textContent = 'Something went wrong. Please call or text (555) 555-0142.';
-        err.style.display = 'block';
-        return;
-      }
-    }
-    form.style.display = 'none';
-    done.style.display = 'block';
+    btn.textContent = 'Sending…';
     if (window.gtag) gtag('event', 'generate_lead');
   });
 }
